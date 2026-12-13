@@ -171,7 +171,7 @@ def validate(sheets: dict) -> tuple:
         if key in cols and not dup_cols:
             empty = df[df[key] == ""]
             if len(empty):
-                errors.append(f"[{n}] {key}가 비어 있는 행이 {len(empty)}개 있습니다. (시트 {', '.join(str(i + 2) for i in empty.index[:10])}행)")
+                errors.append(f"[{n}] {key}가 비어 있는 행이 {len(empty)}개 있습니다. ({', '.join(str(i + 1) for i in empty.index[:10])}번째 줄)")
             dups = df[(df[key] != "") & df[key].duplicated(keep=False)][key].unique().tolist()
             if dups:
                 errors.append(f"[{n}] {key}가 중복됩니다: {', '.join(dups[:15])}{' …' if len(dups) > 15 else ''}")

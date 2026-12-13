@@ -1,6 +1,7 @@
-streamlit>=1.50
+streamlit>=1.68
 paramiko>=3.4
 pandas>=2.0
 openpyxl>=3.1
 requests>=2.31
 tzdata
+streamlit-js-eval>=1.0
