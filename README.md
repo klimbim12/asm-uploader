@@ -5,6 +5,8 @@
 
 ## 기능
 - 데이터 불러오기: 구글 시트 URL / 엑셀(.xlsx) / CSV 여러 개 / zip
+- **✏️ 바로 작성**: 앱 안에서 6개 시트를 표로 채우고 엑셀로 저장하거나 바로 검사·업로드
+- 예시 양식: [`examples/ASM_계정_예시.xlsx`](examples/ASM_계정_예시.xlsx) (가상 학교·가상 학생, 개인정보 없음)
 - 업로드 전 검사: 필수 열, 빈 ID·중복 ID, locations·courses·classes·staff·students 사이 ID 연결
 - 시트별 미리보기, 학년(grade_level)별 인원
 - SFTP 연결 테스트, 업로드, 올린 zip 백업 내려받기

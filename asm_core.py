@@ -279,3 +279,65 @@ def sftp_upload(zip_bytes, filename, user, password,
             sftp.close()
     finally:
         transport.close()
+
+
+# ---------------------------------------------------------------- 예시 / 빈 양식
+def example_sheets() -> dict:
+    """개인정보가 전혀 없는 가상 예시 (가상 학교·가상 ID·고전 소설 속 이름)"""
+    loc = "SCH01"
+    students = [
+        ("s260301", "길동", "홍", "3-1"), ("s260302", "춘향", "성", "3-1"),
+        ("s260303", "몽룡", "이", "3-1"), ("s260304", "청", "심", "3-2"),
+        ("s260305", "흥부", "박", "3-2"), ("s260306", "콩쥐", "김", "3-2"),
+    ]
+    stu = pd.DataFrame([{
+        "person_id": pid, "person_number": pid, "first_name": fn, "middle_name": "",
+        "last_name": ln, "grade_level": gl, "email_address": "", "sis_username": pid,
+        "password_policy": "4", "location_id": loc} for pid, fn, ln, gl in students])
+    staff = pd.DataFrame([{
+        "person_id": pid, "person_number": pid, "first_name": fn, "middle_name": "",
+        "last_name": ln, "email_address": "", "sis_username": pid, "location_id": loc}
+        for pid, fn, ln in [("t2601", "선생", "가"), ("t2602", "선생", "나")]])
+    courses = pd.DataFrame([{"course_id": "정보", "course_number": "", "course_name": "정보", "location_id": loc}])
+    classes = pd.DataFrame([
+        {"class_id": "정보-3-1", "class_number": "", "course_id": "정보", "instructor_id": "t2601",
+         "instructor_id_2": "", "instructor_id_3": "", "location_id": loc},
+        {"class_id": "정보-3-2", "class_number": "", "course_id": "정보", "instructor_id": "t2602",
+         "instructor_id_2": "", "instructor_id_3": "", "location_id": loc}])
+    rosters = pd.DataFrame([
+        {"roster_id": f"R{i:05d}", "class_id": "정보-" + gl, "student_id": pid}
+        for i, (pid, _, _, gl) in enumerate(students, 1)])
+    locations = pd.DataFrame([{"location_id": loc, "location_name": "예시초등학교"}])
+    return {"students": stu, "staff": staff, "courses": courses, "classes": classes,
+            "rosters": rosters, "locations": locations}
+
+
+def blank_sheets() -> dict:
+    return {n: pd.DataFrame(columns=cols) for n, cols in ASM_HEADERS.items()}
+
+
+def build_xlsx(sheets: dict) -> bytes:
+    """시트별 탭을 가진 엑셀 파일 (모든 칸을 텍스트로)"""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill
+    wb = Workbook()
+    wb.remove(wb.active)
+    head_fill = PatternFill("solid", fgColor="DCEBFF")
+    for name, df in sheets.items():
+        ws = wb.create_sheet(title=str(name)[:31])
+        ws.append(list(df.columns))
+        for cell in ws[1]:
+            cell.font = Font(bold=True)
+            cell.fill = head_fill
+        for row in df.fillna("").astype(str).values.tolist():
+            ws.append(row)
+        for row in ws.iter_rows():
+            for cell in row:
+                cell.number_format = "@"  # 0으로 시작하는 ID가 숫자로 바뀌지 않게
+        for i, col in enumerate(df.columns, 1):
+            width = max([len(str(col))] + [len(str(v)) for v in df[col].tolist()]) + 2
+            ws.column_dimensions[ws.cell(1, i).column_letter].width = min(max(width, 8), 30)
+        ws.freeze_panes = "A2"
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
